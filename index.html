@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockLab | Gestión de inventario</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#29394e;--muted:#a4b4c9;--accent:#70e3db;--text:#f1f6ff;--warn:#ffca79}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#163b47 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,Segoe UI,sans-serif;min-height:100vh}main,header,footer{max-width:1140px;margin:auto;padding:0 24px}header{display:flex;align-items:center;justify-content:space-between;padding-top:28px;padding-bottom:28px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800}.logo{display:grid;place-items:center;background:var(--accent);color:#102b30;border-radius:12px;width:42px;height:42px}.logo svg{width:25px;height:25px}.status{font-size:13px;color:var(--accent);border:1px solid #35625e;padding:8px 12px;border-radius:30px}.status.closed{color:var(--warn);border-color:#735536}.hero{padding:34px 0 24px}.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;margin:8px 0;line-height:1.1}p{color:var(--muted);line-height:1.5;margin:8px 0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 24px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.metric span{color:var(--muted);font-size:13px}.metric strong{display:block;font-size:clamp(23px,3vw,36px);margin-top:9px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.metric:last-child strong{color:var(--accent)}.workspace{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.65fr);gap:18px;align-items:start}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 12px}.actions{display:grid;gap:9px;margin:17px 0}.action{display:flex;align-items:center;gap:12px;text-align:left;background:#19283e;color:var(--text);border:1px solid #30445b;padding:13px;border-radius:11px;font:inherit;cursor:pointer}.action .num{color:var(--accent);font-size:12px;font-weight:700}.action:hover:not(:disabled){border-color:var(--accent);background:#20384a}.action.exit{color:#ffb7b7}.action.exit .num{color:#ffb7b7}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.message{margin:12px 0 0;padding:12px;background:#0e1727;border-radius:9px;color:var(--muted);font-size:13px;min-height:44px}.message.error{color:#ffb7b7}.message.ok{color:var(--accent)}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;background:#0b1423;border:1px solid #35465c;border-radius:9px;padding:11px;color:var(--text);font:inherit}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary,.secondary{border:0;border-radius:9px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}.primary{background:var(--accent);color:#09282a}.secondary{background:#25354b;color:var(--text);margin-left:6px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{text-align:left;padding:13px 9px;border-bottom:1px solid var(--line)}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:110px}td:not(:first-child),th:not(:first-child){text-align:right}.stock{color:var(--accent)}.low{color:var(--warn)}.empty{text-align:center!important;color:var(--muted);padding:34px 8px}.panel-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:11px;color:var(--muted)}footer{padding-top:24px;padding-bottom:26px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px}.note{font-size:12px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:760px){.workspace{grid-template-columns:1fr}header,main,footer{padding-left:16px;padding-right:16px}.metric,.panel{padding:15px}.metrics{gap:7px}.metric span{font-size:11px}.metric strong{font-size:22px}footer{flex-direction:column}}@media(max-width:380px){.metrics{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg></span>StockLab</div><span class="status" id="status">● Sistema activo</span></header>
+<main>
+<section class="hero"><div class="eyebrow">Frontend / Actividad 02</div><h1>Tu inventario, bajo control.</h1><p>Registra productos, consulta existencias y controla tus entradas y salidas.</p></section>
+<section class="metrics" aria-label="Resumen de inventario"><div class="metric"><span>Productos registrados</span><strong id="totalProductos">0</strong></div><div class="metric"><span>Unidades disponibles</span><strong id="totalUnidades">0</strong></div><div class="metric"><span>Valor del inventario</span><strong id="totalValor">$0.00</strong></div></section>
+<div class="workspace">
+<section class="panel"><h2>Menú de operaciones</h2><p class="note">Selecciona una opción para continuar.</p>
+<nav class="actions" aria-label="Menú principal"><button class="action" data-option="1"><span class="num">01</span>Agregar producto</button><button class="action" data-option="2"><span class="num">02</span>Ver inventario</button><button class="action" data-option="3"><span class="num">03</span>Actualizar inventario</button><button class="action exit" data-option="4"><span class="num">04</span>Salir del programa</button></nav>
+<form id="agregar" hidden><h3>Nuevo producto</h3><label for="nombre">Nombre</label><input id="nombre" required maxlength="80" placeholder="Ej. Teclado USB"><div class="two"><div><label for="cantidad">Cantidad inicial</label><input id="cantidad" type="number" min="0" max="1000000" step="1" required placeholder="10"></div><div><label for="precio">Precio unitario ($)</label><input id="precio" type="number" min="0" max="1000000" step="0.01" required placeholder="18.00"></div></div><button class="primary" type="submit">Guardar producto</button><button class="secondary" type="button" data-cancel>Volver</button></form>
+<form id="actualizar" hidden><h3>Movimiento de inventario</h3><label for="producto">Producto</label><select id="producto" required></select><label for="movimiento">Tipo de movimiento</label><select id="movimiento"><option value="entrada">Entrada / aumentar</option><option value="salida">Salida / disminuir</option></select><label for="unidades">Unidades</label><input id="unidades" type="number" min="1" max="1000000" step="1" required><button class="primary" type="submit">Aplicar movimiento</button><button class="secondary" type="button" data-cancel>Volver</button></form>
+<div id="consulta" hidden><p>Inventario mostrado en la tabla.</p><button class="primary" id="volver" type="button">Volver al menú</button></div>
+<div id="mensaje" class="message" role="status" aria-live="polite">Selecciona una operación para empezar.</div>
+</section>
+<section class="panel"><div class="panel-top"><h2>Inventario actual</h2><span class="tag">USD · En memoria</span></div><p class="note">Stock bajo: 5 unidades o menos.</p><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Stock</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody id="filas"></tbody></table></div><p class="note">Los datos se conservan durante esta sesión. Recargar la página inicia un inventario vacío.</p></section>
+</div></main>
+<footer><span>StockLab · Laboratorio de lógica y algoritmos</span><span>HTML / CSS / JavaScript</span></footer>
+<script>
+// ACTIVIDAD 02: Algoritmo para gestión de inventario simple.
+// Cada producto es un objeto; el arreglo guarda todos los productos de la sesión.
+let inventario = [];
+let programaActivo = true;
+const $ = (id) => document.getElementById(id);
+const botones = [...document.querySelectorAll('[data-option]')];
+const moneda = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
+
+function mostrarMensaje(texto, tipo = '') {
+    $('mensaje').textContent = texto;
+    $('mensaje').className = 'message ' + tipo;
+}
+
+// Recorremos los productos con for para mostrar filas y calcular los totales.
+function verInventario() {
+    const filas = $('filas');
+    filas.replaceChildren();
+    let unidades = 0;
+    let valor = 0;
+    for (let i = 0; i < inventario.length; i++) {
+        const producto = inventario[i];
+        const subtotal = producto.cantidad * producto.precio;
+        unidades += producto.cantidad;
+        valor += subtotal;
+        const fila = document.createElement('tr');
+        const valores = [producto.nombre, producto.cantidad, moneda.format(producto.precio), moneda.format(subtotal)];
+        for (let j = 0; j < valores.length; j++) {
+            const celda = document.createElement('td');
+            celda.textContent = valores[j];
+            if (j === 1) celda.className = producto.cantidad <= 5 ? 'low' : 'stock';
+            fila.appendChild(celda);
+        }
+        filas.appendChild(fila);
+    }
+    if (inventario.length === 0) {
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.colSpan = 4;
+        celda.className = 'empty';
+        celda.textContent = 'Aún no hay productos. Agrega el primero desde el menú.';
+        fila.appendChild(celda);
+        filas.appendChild(fila);
+    }
+    $('totalProductos').textContent = inventario.length;
+    $('totalUnidades').textContent = unidades;
+    $('totalValor').textContent = moneda.format(valor);
+}
+
+function agregarProducto() {
+    const nombre = $('nombre').value.trim();
+    const cantidad = Number($('cantidad').value);
+    const precio = Number($('precio').value);
+    if (!nombre || $('cantidad').value === '' || $('precio').value === '' ||
+        !Number.isInteger(cantidad) || cantidad < 0 || cantidad > 1000000 ||
+        !Number.isFinite(precio) || precio < 0 || precio > 1000000) {
+        mostrarMensaje('Ingresa un nombre, una cantidad entera y un precio válido.', 'error');
+        return false;
+    }
+    // No permitimos nombres repetidos, para identificar cada producto fácilmente.
+    if (inventario.some(p => p.nombre.toLowerCase() === nombre.toLowerCase())) {
+        mostrarMensaje('El producto ya existe. Usa Actualizar inventario.', 'error');
+        return false;
+    }
+    inventario.push({nombre, cantidad, precio: Math.round(precio * 100) / 100});
+    verInventario();
+    mostrarMensaje('Producto registrado correctamente.', 'ok');
+    return true;
+}
+
+function actualizarInventario() {
+    const indice = Number($('producto').value);
+    const unidades = Number($('unidades').value);
+    const producto = inventario[indice];
+    if (!producto || !Number.isInteger(unidades) || unidades <= 0 || unidades > 1000000) {
+        mostrarMensaje('Selecciona un producto y una cantidad entera positiva.', 'error');
+        return false;
+    }
+    if ($('movimiento').value === 'entrada') {
+        if (producto.cantidad + unidades > 1000000) {
+            mostrarMensaje('La cantidad máxima por producto es 1,000,000.', 'error');
+            return false;
+        }
+        producto.cantidad += unidades;
+    } else {
+        if (unidades > producto.cantidad) {
+            mostrarMensaje('Stock insuficiente. No se permiten existencias negativas.', 'error');
+            return false;
+        }
+        producto.cantidad -= unidades;
+    }
+    verInventario();
+    mostrarMensaje('Inventario actualizado correctamente.', 'ok');
+    return true;
+}
+
+// Una promesa permite esperar al clic sin bloquear la página.
+function esperarOpcion() {
+    return new Promise(resolve => {
+        botones.forEach(boton => {
+            boton.disabled = false;
+            boton.onclick = () => {
+                botones.forEach(b => { b.disabled = true; b.onclick = null; });
+                resolve(boton.dataset.option);
+            };
+        });
+    });
+}
+
+// Espera a que el usuario guarde datos válidos o regrese al menú.
+function esperarFormulario(id, guardar) {
+    const formulario = $(id);
+    formulario.reset();
+    formulario.hidden = false;
+    formulario.querySelector('input, select').focus();
+    return new Promise(resolve => {
+        const cancelar = formulario.querySelector('[data-cancel]');
+        function terminar() {
+            formulario.hidden = true;
+            formulario.onsubmit = null;
+            cancelar.onclick = null;
+            resolve();
+        }
+        formulario.onsubmit = evento => {
+            evento.preventDefault();
+            if (guardar()) terminar();
+        };
+        cancelar.onclick = () => { mostrarMensaje('Operación cancelada.'); terminar(); };
+    });
+}
+
+function esperarRegreso() {
+    $('consulta').hidden = false;
+    $('volver').focus();
+    return new Promise(resolve => {
+        $('volver').onclick = () => {
+            $('consulta').hidden = true;
+            $('volver').onclick = null;
+            resolve();
+        };
+    });
+}
+
+// El menú se repite mientras el programa esté activo.
+// await espera la interacción del usuario en cada vuelta del ciclo while.
+async function iniciarPrograma() {
+    verInventario();
+    while (programaActivo) {
+        const opcion = await esperarOpcion();
+        switch (opcion) {
+            case '1':
+                mostrarMensaje('Completa los datos del producto.');
+                await esperarFormulario('agregar', agregarProducto);
+                break;
+            case '2':
+                verInventario();
+                mostrarMensaje(inventario.length ? 'Inventario consultado.' : 'El inventario está vacío.');
+                await esperarRegreso();
+                break;
+            case '3':
+                if (inventario.length === 0) {
+                    mostrarMensaje('Agrega un producto antes de actualizar el inventario.', 'error');
+                } else {
+                    $('producto').replaceChildren();
+                    for (let i = 0; i < inventario.length; i++) {
+                        const opcionProducto = document.createElement('option');
+                        opcionProducto.value = i;
+                        opcionProducto.textContent = inventario[i].nombre + ' (' + inventario[i].cantidad + ' unidades)';
+                        $('producto').appendChild(opcionProducto);
+                    }
+                    mostrarMensaje('Selecciona el producto y el movimiento.');
+                    await esperarFormulario('actualizar', actualizarInventario);
+                }
+                break;
+            case '4':
+                programaActivo = false;
+                break;
+            default:
+                mostrarMensaje('Opción no válida.', 'error');
+        }
+    }
+    // Solo la opción 4 termina el ciclo y deshabilita el menú.
+    $('status').textContent = '● Sesión finalizada';
+    $('status').classList.add('closed');
+    mostrarMensaje('Programa finalizado. Recarga la página para iniciar una nueva sesión.');
+}
+iniciarPrograma();
+</script>
+</body>
+</html>
